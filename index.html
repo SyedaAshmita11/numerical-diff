@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Numerical Differentiation Calculator — Forward, Backward, and Central Difference Methods with editable dataset." />
+  <title>Numerical Differentiation — Calculator</title>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="page">
+
+  <!-- ══════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════ -->
+  <header>
+    <div class="header-orn">
+      <div class="orn-line"></div>
+      <div class="orn-diamond"></div>
+      <div class="orn-line r"></div>
+    </div>
+    <div class="discipline">Numerical Analysis</div>
+    <h1>Numerical <em>Differentiation</em><br />Calculator</h1>
+    <p class="tagline">Forward &ensp;&middot;&ensp; Backward &ensp;&middot;&ensp; Central Difference Methods</p>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════ -->
+  <nav>
+    <button class="nav-btn active" onclick="navTo('#formulas', this)">Formulae</button>
+    <button class="nav-btn"        onclick="navTo('#dataset',  this)">Dataset</button>
+    <button class="nav-btn"        onclick="navTo('#compute',  this)">Compute</button>
+    <button class="nav-btn"        onclick="navTo('#results',  this)">Results</button>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       I. REFERENCE FORMULAE
+  ══════════════════════════════════════ -->
+  <section class="section anchor fade-in" id="formulas" style="animation-delay:.1s">
+    <div class="sec-header">
+      <span class="sec-num">I.</span>
+      <span class="sec-title">Reference Formulae</span>
+      <span class="sec-line"></span>
+    </div>
+
+    <div class="formulas-grid">
+
+      <!-- Forward -->
+      <div class="f-card fw">
+        <div class="f-method">&#9658; Forward Difference</div>
+        <div class="f-expr">
+          <span class="frac">
+            <span class="num">dy</span>
+            <span class="den">dx</span>
+          </span>
+          &asymp;
+          <span class="frac">
+            <span class="num">f(x&#8320; + h) &minus; f(x&#8320;)</span>
+            <span class="den">h</span>
+          </span>
+        </div>
+        <div class="f-note">Uses current &amp; next data point. First-order accurate.</div>
+      </div>
+
+      <!-- Backward -->
+      <div class="f-card bw">
+        <div class="f-method">&#9668; Backward Difference</div>
+        <div class="f-expr">
+          <span class="frac">
+            <span class="num">dy</span>
+            <span class="den">dx</span>
+          </span>
+          &asymp;
+          <span class="frac">
+            <span class="num">f(x) &minus; f(x &minus; h)</span>
+            <span class="den">h</span>
+          </span>
+        </div>
+        <div class="f-note">Uses current &amp; previous data point. First-order accurate.</div>
+      </div>
+
+      <!-- Central -->
+      <div class="f-card cn">
+        <div class="f-method">&#9670; Central Difference</div>
+        <div class="f-expr">
+          f&prime;(x) =
+          <span class="frac">
+            <span class="num">f(x + h) &minus; f(x &minus; h)</span>
+            <span class="den">2h</span>
+          </span>
+        </div>
+        <div class="f-note">Uses both neighbouring points. Second-order accurate — most precise.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       II. DATASET
+  ══════════════════════════════════════ -->
+  <section class="section anchor fade-in" id="dataset" style="animation-delay:.2s">
+    <div class="sec-header">
+      <span class="sec-num">II.</span>
+      <span class="sec-title">Dataset</span>
+      <span class="sec-line"></span>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-head-title">Table of Values</span>
+        <span class="card-head-sub" id="row-count">5 rows</span>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table id="data-table">
+            <thead>
+              <tr>
+                <th>i</th>
+                <th>x</th>
+                <th>y = f(x)</th>
+                <th>h = &Delta;x</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-dark"  onclick="addRow()">+ Add Row</button>
+          <button class="btn btn-ghost" onclick="resetData()">&#8635; Restore Defaults</button>
+        </div>
+
+        <div class="alert err" id="data-err"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       III. COMPUTE
+  ══════════════════════════════════════ -->
+  <section class="section anchor fade-in" id="compute" style="animation-delay:.3s">
+    <div class="sec-header">
+      <span class="sec-num">III.</span>
+      <span class="sec-title">Computation Settings</span>
+      <span class="sec-line"></span>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-head-title">Parameters</span>
+      </div>
+      <div class="card-body">
+
+        <div class="ctrl-grid">
+
+          <!-- Mode -->
+          <div class="field">
+            <label class="field-label">Calculation Mode</label>
+            <div class="sel-wrap">
+              <select id="calc-mode" onchange="onModeChange()">
+                <option value="all">All Points — Full Table</option>
+                <option value="single">Single Point — Specify x&#8320;</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- x0 -->
+          <div class="field" id="x0-field" style="display:none">
+            <label class="field-label">x&#8320; — Point of Differentiation</label>
+            <input type="number" step="any" id="x0-inp" placeholder="Enter x&#8320; value" />
+          </div>
+
+          <!-- h mode -->
+          <div class="field">
+            <label class="field-label">Step Size h</label>
+            <div class="sel-wrap">
+              <select id="h-mode" onchange="onHChange()">
+                <option value="auto">Automatic — Derived from Data</option>
+                <option value="manual">Manual — Specify h</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- h value -->
+          <div class="field" id="h-manual-field" style="display:none">
+            <label class="field-label">h Value</label>
+            <input type="number" step="any" id="h-inp" placeholder="e.g. 0.5" />
+          </div>
+
+        </div><!-- /ctrl-grid -->
+
+        <!-- Method tabs -->
+        <div class="field" style="margin-bottom:28px">
+          <label class="field-label" style="margin-bottom:10px">Difference Method</label>
+          <div class="method-tabs">
+            <button class="m-btn sel-fw" id="mb-fw"  onclick="setMethod('forward')" >&#9658; Forward</button>
+            <button class="m-btn"        id="mb-bw"  onclick="setMethod('backward')">&#9668; Backward</button>
+            <button class="m-btn"        id="mb-cn"  onclick="setMethod('central')" >&#9670; Central</button>
+            <button class="m-btn"        id="mb-all" onclick="setMethod('all')"     >All Three</button>
+          </div>
+        </div>
+
+        <!-- Calculate -->
+        <div style="text-align:center">
+          <button class="btn btn-gold" onclick="calculate()">
+            &#9670; &nbsp; Calculate Derivatives
+          </button>
+        </div>
+
+        <div class="alert err" id="calc-err"></div>
+
+        <!-- Steps -->
+        <div class="steps-box" id="steps-box">
+          <div class="steps-title">&#9670; &nbsp; Step-by-Step Workings</div>
+          <div id="steps-content"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       IV. RESULTS
+  ══════════════════════════════════════ -->
+  <section class="section anchor fade-in" id="results" style="animation-delay:.4s">
+    <div class="sec-header">
+      <span class="sec-num">IV.</span>
+      <span class="sec-title">Results</span>
+      <span class="sec-line"></span>
+    </div>
+
+    <!-- Populated by JS -->
+    <div id="results-section">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-head-title">Derivative Table</span>
+          <span class="card-head-sub" id="result-badge"></span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap" style="margin:0">
+            <table class="result-table">
+              <thead id="result-thead"></thead>
+              <tbody id="result-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="results-empty">
+      Results will appear here after calculation.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       ORNAMENT DIVIDER
+  ══════════════════════════════════════ -->
+  <div class="gold-div">
+    <div class="gd-line"></div>
+    <div class="gd-mark">&#9670; &nbsp; &#9670; &nbsp; &#9670;</div>
+    <div class="gd-line"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer>
+    <div class="f-mark">
+      <div class="gd-line"></div>
+      <div class="f-diamond">&#9670;</div>
+      <div class="gd-line"></div>
+    </div>
+    Numerical Differentiation &ensp;&middot;&ensp;
+    Forward &middot; Backward &middot; Central Difference &ensp;&middot;&ensp;
+    Classical Numerical Analysis
+  </footer>
+
+</div><!-- /page -->
+
+<!-- Script -->
+<script src="script.js"></script>
+</body>
+</html>
